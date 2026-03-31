@@ -109,7 +109,12 @@ async function scrapeInstagram(username) {
       fullName,
       followers: parseNumber(followersRaw),
       followers_formatted: followersRaw,
+      following: parseNumber(followingRaw),
+      following_formatted: followingRaw,
+      posts: parseNumber(postsRaw),
+      posts_formatted: postsRaw,
       verified: verified,
+      bio: ogDescription.split(' - ')[1] || "",
       profilePic: ogImage || "",
     };
 
