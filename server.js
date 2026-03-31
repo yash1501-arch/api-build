@@ -30,8 +30,11 @@ app.use(limiter);
  * @param {string} username 
  */
 async function scrapeInstagram(username) {
+  // SANITIZATION: Eliminate spaces and ensure it looks like a handle
+  const cleanUsername = username.trim().toLowerCase().replace(/\s+/g, '_');
+
   try {
-    const url = `https://www.instagram.com/${username}/`;
+    const url = `https://www.instagram.com/${cleanUsername}/`;
 
     // We use a realistic User-Agent to avoid immediate block
     const response = await axios.get(url, {
@@ -104,8 +107,11 @@ async function scrapeInstagram(username) {
     // As a fallback, we'll try to find "Verified" in the HTML response.
     verified = response.data.toLowerCase().includes('verified') || ogTitle.includes('Verified');
 
+    // Log the found data for debugging
+    console.log(`Successfully scraped ${username}: ${followersRaw} followers`);
+
     return {
-      username,
+      username: cleanUsername,
       fullName,
       followers: parseNumber(followersRaw),
       followers_formatted: followersRaw,
@@ -131,10 +137,13 @@ async function scrapeInstagram(username) {
 
 // API Route
 app.get('/api/instagram', async (req, res) => {
-  const { username } = req.query;
+  const username = req.query.username || req.query.name;
 
   if (!username) {
-    return res.status(400).json({ error: "Username query parameter is required." });
+    return res.status(400).json({
+      error: "Username query parameter is required.",
+      hint: "Use /api/instagram?username=cristiano"
+    });
   }
 
   try {
@@ -193,7 +202,18 @@ app.post('/api/instagram/bulk', async (req, res) => {
 });
 
 // Welcome Route
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
+  const query = req.query.username || req.query.name;
+  if (query) {
+    // If someone calls the root with a name/username, handle it!
+    console.log(`Forwarding root call for ${query} to API...`);
+    try {
+      const data = await scrapeInstagram(query);
+      return res.json(data);
+    } catch (error) {
+      return res.status(500).json({ error: error.message });
+    }
+  }
   res.send('Instagram Scraper API is running. Use /api/instagram?username=YOUR_USERNAME');
 });
 
