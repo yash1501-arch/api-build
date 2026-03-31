@@ -38,12 +38,12 @@ app.use((req, res, next) => {
 
   const proxySecret = req.headers['x-rapidapi-proxy-secret'];
   if (proxySecret && proxySecret === process.env.RAPIDAPI_PROXY_SECRET) {
-     next();
+    next();
   } else {
     console.warn(`Unauthorized access attempt from ${req.ip}`);
-    res.status(403).json({ 
-       error: "Forbidden", 
-       message: "This API is protected. Please use the RapidAPI marketplace to access it." 
+    res.status(403).json({
+      error: "Forbidden",
+      message: "This API is protected. Please use the RapidAPI marketplace to access it."
     });
   }
 });
@@ -189,16 +189,16 @@ app.post('/api/instagram/bulk', async (req, res) => {
       if (results.length > 0) {
         await new Promise(resolve => setTimeout(resolve, 2000));
       }
-      
+
       const data = await scrapeInstagram(username);
       results.push({ success: true, data });
     } catch (error) {
       console.error(`Bulk Error for ${username}:`, error.message);
       results.push({ success: false, username, error: error.message });
-      
+
       // If we hit a rate limit, stop the bulk process
       if (error.message.includes('rate limit') || error.message.includes('login')) {
-         break;
+        break;
       }
     }
   }
