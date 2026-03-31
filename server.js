@@ -26,29 +26,6 @@ const limiter = rateLimit({
 app.use(limiter);
 
 /**
- * RapidAPI Middleware
- * Ensures the request is coming from RapidAPI by checking the Proxy Secret.
- * You should set RAPIDAPI_PROXY_SECRET in your .env file.
- */
-app.use((req, res, next) => {
-  // If we are in development, skip this check
-  if (process.env.NODE_ENV === 'development') {
-    return next();
-  }
-
-  const proxySecret = req.headers['x-rapidapi-proxy-secret'];
-  if (proxySecret && proxySecret === process.env.RAPIDAPI_PROXY_SECRET) {
-    next();
-  } else {
-    console.warn(`Unauthorized access attempt from ${req.ip}`);
-    res.status(403).json({
-      error: "Forbidden",
-      message: "This API is protected. Please use the RapidAPI marketplace to access it."
-    });
-  }
-});
-
-/**
  * Scrape Instagram profile data
  * @param {string} username 
  */
